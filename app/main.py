@@ -37,5 +37,11 @@ def metrics():
         disk = None
     return jsonify(cpu_percent=cpu, disk_percent=disk, battery=battery(), **ram)
 
+@app.route("/dashboard")
+def dashboard():
+    import os
+    from flask import send_from_directory
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "dashboard.html")
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

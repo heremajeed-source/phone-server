@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Server Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body{font-family:sans-serif;margin:0;padding:16px;background:#0f172a;color:#e2e8f0}
+  h1{font-size:20px;margin:0 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:#1e293b;border-radius:10px;padding:12px}
+  .card small{color:#94a3b8}
+  .card b{display:block;font-size:24px;margin-top:4px}
+  .box{background:#1e293b;border-radius:10px;padding:12px}
+</style>
+</head>
+<body>
+<h1>Phone Server Dashboard</h1>
+<div class="cards">
+  <div class="card"><small>RAM</small><b id="ram">-</b></div>
+  <div class="card"><small>RAM total</small><b id="ramtotal">-</b></div>
+  <div class="card"><small>Disk</small><b id="disk">-</b></div>
+  <div class="card"><small>Battery</small><b id="bat">-</b></div>
+  <div class="card"><small>Status</small><b id="status">-</b></div>
+</div>
+<div class="box"><canvas id="chart" height="120"></canvas></div>
+<script>
+const labels=[], ramData=[], diskData=[];
+const chart=new Chart(document.getElementById('chart'),{
+  type:'line',
+  data:{labels,datasets:[
+    {label:'RAM %',data:ramData,borderColor:'#38bdf8',tension:.3},
+    {label:'Disk %',data:diskData,borderColor:'#f59e0b',tension:.3}]},
+  options:{animation:false,scales:{y:{min:0,max:100}}}
+});
+async function tick(){
+  try{
+    const m=await (await fetch('/metrics')).json();
+    document.getElementById('ram').textContent=m.ram_percent+'%';
+    document.getElementById('ramtotal').textContent=m.ram_total_mb+' MB';
+    document.getElementById('disk').textContent=m.disk_percent+'%';
+    document.getElementById('bat').textContent=(m.battery&&m.battery.percentage!=null)?m.battery.percentage+'%':'n/a';
+    document.getElementById('status').textContent='online';
+    labels.push(new Date().toLocaleTimeString());
+    ramData.push(m.ram_percent); diskData.push(m.disk_percent);
+    if(labels.length>60){labels.shift();ramData.shift();diskData.shift();}
+    chart.update();
+  }catch(e){document.getElementById('status').textContent='offline';}
+}
+tick(); setInterval(tick,5000);
+</script>
+</body>
+</html>

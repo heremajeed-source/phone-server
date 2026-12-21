@@ -38,4 +38,4 @@ def battery():
 
 @app.route("/")
 def home():
-    return "<h1>Phone Server v2 is running</h1><p>Check <a href='/health'>/health</a>
+        return "<h1>Phone Server v2 is running</h1><p>Check <a href='/health'>/health</a> and <a href='/dashboard'>/dashboard</a></p>"

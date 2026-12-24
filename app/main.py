@@ -3,6 +3,7 @@ import os
 import subprocess
 from functools import wraps
 
+import cx
 import psutil
 from flask import Flask, Response, jsonify, request, send_from_directory
 
@@ -70,6 +71,38 @@ def metrics():
 def dashboard():
     return send_from_directory(
         os.path.dirname(os.path.abspath(__file__)), "dashboard.html"
+    )
+
+
+@app.route("/api/summary")
+@require_auth
+def api_summary():
+    return jsonify(cx.summary())
+
+
+@app.route("/api/queues")
+@require_auth
+def api_queues():
+    return jsonify(cx.queues())
+
+
+@app.route("/api/agents")
+@require_auth
+def api_agents():
+    return jsonify(cx.agents())
+
+
+@app.route("/api/hourly")
+@require_auth
+def api_hourly():
+    return jsonify(cx.hourly())
+
+
+@app.route("/cx")
+@require_auth
+def cx_page():
+    return send_from_directory(
+        os.path.dirname(os.path.abspath(__file__)), "cx.html"
     )
 
 
